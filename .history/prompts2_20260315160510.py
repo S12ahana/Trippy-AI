@@ -1,0 +1,91 @@
+import streamlit as st
+from langchain_community.llms import Ollama
+from langchain_core.prompts import PromptTemplate
+
+# Page settings
+st.set_page_config(
+    page_title="AI Trip Planner",
+    page_icon="🌍",
+    layout="centered"
+)
+
+# Header
+st.title("🌍 AI Trip Planner")
+st.write("Plan your perfect trip using AI")
+
+st.divider()
+
+# INPUT SECTION (Top layout for mobile friendliness)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    destination = st.text_input("📍 Destination")
+
+with col2:
+    days = st.number_input("📅 Days", min_value=1, max_value=15)
+
+col3, col4 = st.columns(2)
+
+with col3:
+    budget = st.text_input("💰 Budget")
+
+with col4:
+    travel_type = st.selectbox(
+        "👨‍👩‍👧 Travel Type",
+        ["Solo", "Family", "Friends"]
+    )
+
+generate = st.button("🚀 Generate Trip Plan")
+
+st.divider()
+
+# Banner
+st.image(
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+    caption="Explore the world with AI travel planning"
+)
+
+# LLM
+
+
+llm = OllamaLLM(model="llama3:latest")
+
+prompt = PromptTemplate.from_template("""
+You are an expert travel planner.
+
+Create a {days}-day travel plan for {destination}.
+
+Budget: {budget}
+Travel type: {travel_type}
+
+Provide:
+1. Day-wise itinerary
+2. Budget breakdown
+3. Food recommendations
+4. Travel tips
+5. Packing suggestions
+""")
+
+chain = prompt | llm
+
+# RESULT SECTION
+
+if generate:
+
+    with st.spinner("Planning your trip... ✈️"):
+
+        response = chain.invoke({
+            "destination": destination,
+            "days": days,
+            "budget": budget,
+            "travel_type": travel_type
+        })
+
+        st.divider()
+        st.subheader("🗺 Your Travel Plan")
+        st.write(response)
+
+# Footer
+st.divider()
+st.caption("Built with ❤️ using LangChain + Ollama + Streamlit")
